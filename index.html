@@ -88,6 +88,22 @@
     }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .card.folder { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+    .folder-dialog {
+      width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto;
+      background: var(--bg-soft); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.6);
+    }
+    .folder-dialog::backdrop { background: rgba(5,7,14,.72); backdrop-filter: blur(4px); }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .dialog-title { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+    .dialog-close {
+      all: unset; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center;
+      border-radius: 10px; font-size: 1.4rem; line-height: 1; color: var(--muted);
+      background: var(--card); border: 1px solid var(--line);
+    }
+    .dialog-close:hover { color: var(--text); }
+    .dialog-close:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
     .card {
       display: flex; flex-direction: column; gap: 8px;
       background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
@@ -160,6 +176,7 @@
 
     <div class="meta-row"><span class="count" id="count" aria-live="polite"></span></div>
     <main class="catalog" id="catalog"></main>
+    <dialog class="folder-dialog" id="folder-dialog"></dialog>
 
     <footer id="footer"></footer>
   </div>
@@ -175,7 +192,12 @@
       var searchInput = document.getElementById("search");
       var countEl = document.getElementById("count");
       var tabs = Array.prototype.slice.call(document.querySelectorAll(".tabs button"));
-      var state = { filter: "all", query: "", items: [] };
+      var folderDialog = document.getElementById("folder-dialog");
+      var state = { filter: "all", query: "", items: [], categories: {} };
+
+      folderDialog.addEventListener("click", function (e) {
+        if (e.target === folderDialog) folderDialog.close();
+      });
 
       function el(tag, className, text) {
         var node = document.createElement(tag);
@@ -231,6 +253,47 @@
         return card;
       }
 
+      function buildFolder(group) {
+        var meta = state.categories[group.name] || {};
+        var folder = el("button", "card folder");
+        folder.type = "button";
+        folder.dataset.type = "folder";
+
+        var top = el("div", "card-top");
+        var icon = el("span", "card-icon", meta.icon || "📁");
+        icon.setAttribute("aria-hidden", "true");
+        top.appendChild(icon);
+        top.appendChild(el("span", "category-count", group.items.length + (group.items.length === 1 ? " item" : " items")));
+
+        folder.appendChild(top);
+        folder.appendChild(el("h2", null, group.name));
+        if (meta.description) folder.appendChild(el("p", null, meta.description));
+        folder.appendChild(el("span", "open", "Open →"));
+        folder.addEventListener("click", function () { openFolder(group); });
+        return folder;
+      }
+
+      function openFolder(group) {
+        var meta = state.categories[group.name] || {};
+        folderDialog.textContent = "";
+
+        var head = el("div", "dialog-head");
+        var title = el("h2", "dialog-title", (meta.icon ? meta.icon + "  " : "") + group.name);
+        var close = el("button", "dialog-close", "×");
+        close.type = "button";
+        close.setAttribute("aria-label", "Close");
+        close.addEventListener("click", function () { folderDialog.close(); });
+        head.appendChild(title);
+        head.appendChild(close);
+        folderDialog.appendChild(head);
+
+        var grid = el("div", "grid");
+        group.items.forEach(function (item) { grid.appendChild(buildCard(item)); });
+        folderDialog.appendChild(grid);
+
+        folderDialog.showModal();
+      }
+
       function showEmpty(title, fill) {
         var empty = el("div", "empty");
         empty.appendChild(el("strong", null, title));
@@ -274,22 +337,15 @@
           return;
         }
 
-        var groups = groupByCategory(visible);
-        var showHeadings = groups.length > 1 || (groups.length === 1 && groups[0].name !== "Other");
-        groups.forEach(function (group) {
-          var section = el("section", "category");
-          section.dataset.category = group.name;
-          if (showHeadings) {
-            var heading = el("h2", "category-title");
-            heading.appendChild(el("span", null, group.name));
-            heading.appendChild(el("span", "category-count", String(group.items.length)));
-            section.appendChild(heading);
+        var tiles = el("div", "grid");
+        groupByCategory(visible).forEach(function (group) {
+          if (group.name === "Other") {
+            group.items.forEach(function (item) { tiles.appendChild(buildCard(item)); });
+          } else {
+            tiles.appendChild(buildFolder(group));
           }
-          var grid = el("div", "grid");
-          group.items.forEach(function (item) { grid.appendChild(buildCard(item)); });
-          section.appendChild(grid);
-          catalogEl.appendChild(section);
         });
+        catalogEl.appendChild(tiles);
       }
 
       tabs.forEach(function (tab) {
@@ -320,6 +376,7 @@
           if (site.tagline) document.getElementById("tagline").textContent = site.tagline;
           if (site.accent) document.documentElement.style.setProperty("--accent", site.accent);
 
+          state.categories = site.categories || {};
           state.items = Array.isArray(catalog.items) ? catalog.items : [];
           render();
           document.getElementById("footer").textContent = "Updated " + (catalog.generatedAt || "").slice(0, 10);

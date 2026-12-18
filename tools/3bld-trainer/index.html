@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3BLD Speffz & Old Pochmann 3D Trainer</title>
+  <style>
+    /* ==========================================================================
+       1. ZERO-DEPENDENCY DARK STUDIO THEME & IPAD-SAFE LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #0f1624;
+      --bg-card: #151e30;
+      --bg-input: #0b101b;
+      --border-subtle: #233048;
+      --border-strong: #344668;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-indigo: #6366f1;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --cube-size: 220px;
+      --half-size: 110px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, select {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    @media (min-width: 1024px) {
+      .app-shell {
+        flex-direction: row;
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+
+    /* ==========================================================================
+       2. LEFT / TOP: PURE NATIVE CSS 3D VIEWPORT & DIRECT TOUCH CONTROLS
+       ========================================================================== */
+    .viewport-pane {
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 45%, #17233c 0%, #0b101b 72%, #090d16 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      width: 100%;
+    }
+
+    @media (min-width: 1024px) {
+      .viewport-pane {
+        flex: 1;
+        height: 100%;
+        border-bottom: none;
+        border-right: 1px solid var(--border-subtle);
+      }
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      background: rgba(15, 22, 36, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffffff 0%, #16a34a 52%, #dc2626 100%);
+      color: #090d16;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .orient-select {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .buffer-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-buffer {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .dot-amber {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.active {
+      background: var(--accent-indigo);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       NATIVE CSS 3D STAGE & 6-FACED PRESERVE-3D RUBIK'S CUBE
+       ========================================================================== */
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 900px;
+      -webkit-perspective: 900px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    @media (min-width: 1024px) {
+      #stage {
+        flex: 1;
+        height: auto;
+        min-height: 420px;
+      }
+    }
+
+    #stage:active {
+      cursor: grabbing;
+    }
+
+    /* Subtle ground shadow beneath the 3D cube */
+    .cube-floor-shadow {
+      position: absolute;
+      width: 210px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 72%);
+      transform: translateY(156px);
+      pointer-events: none;
+    }
+
+    /* Live Orientation Pill Overlay */
+    .stage-angle-badge {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: rgba(11, 16, 27, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    #cube {
+      position: relative;
+      width: var(--cube-size);
+      height: var(--cube-size);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transform: rotateX(-24deg) rotateY(-34deg);
+      will-change: transform;
+    }
+
+    #cube.smooth-transition {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cube-face {
+      position: absolute;
+      top: -0.5px;
+      left: -0.5px;
+      width: 221px;
+      height: 221px;
+      background-color: #090d16;
+      border: 3px solid #090d16;
+      border-radius: 0;
+      padding: 7px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 6px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Exact 3D Face Transforms with translateZ(110px) */
+    .face-F { transform: rotateY(0deg) translateZ(var(--half-size)); }
+    .face-B { transform: rotateY(180deg) translateZ(var(--half-size)); }
+    .face-R { transform: rotateY(90deg) translateZ(var(--half-size)); }
+    .face-L { transform: rotateY(-90deg) translateZ(var(--half-size)); }
+    .face-U { transform: rotateX(90deg) translateZ(var(--half-size)); }
+    .face-D { transform: rotateX(-90deg) translateZ(var(--half-size)); }
+
+    /* 3D Sticker Button Tiles */
+    .sticker-tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 24px;
+      line-height: 1;
+      border: 1.5px solid rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.25), inset 0 -2px 4px rgba(0, 0, 0, 0.22);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .sticker-tile.is-center {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sticker-tile.is-edge {
+      font-size: 23px;
+      font-weight: 700;
+    }
+
+    /* Explicit underline bar on UPPERCASE I, L, O to prevent confusion with lowercase */
+    .sticker-char.has-bar {
+      border-bottom: 3px solid currentColor;
+      padding-bottom: 1px;
+      line-height: 0.92;
+    }
+
+    .sticker-tile.dimmed {
+      opacity: 0.22;
+    }
+
+    .sticker-tile.selected {
+      box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #6366f1, inset 0 2px 3px rgba(255, 255, 255, 0.35);
+      z-index: 4;
+    }
+
+    .sticker-tile.sibling {
+      box-shadow: 0 0 0 3px #38bdf8, inset 0 2px 3px rgba(255, 255, 255, 0.25);
+      z-index: 3;
+    }
+
+    .sticker-tile.buffer-mark {
+      box-shadow: 0 0 0 3px #f59e0b, inset 0 0 0 2px #090d16;
+      z-index: 2;
+    }
+
+    .sticker-tile.target-mark {
+      box-shadow: 0 0 0 3px #10b981, inset 0 0 0 2px #090d16;
+      z-index: 2;
+    }
+
+    .sticker-tile.flash-correct {
+      background-color: #10b981 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 4px #ffffff;
+    }
+
+    .sticker-tile.flash-wrong {
+      background-color: #e11d48 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 4px #ffffff;
+    }
+
+    .mini-tag {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      background: #090d16;
+      color: #fbbf24;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      line-height: 1.1;
+      pointer-events: none;
+    }
+
+    .mini-tag.tgt {
+      color: #34d399;
+    }
+
+    .peek-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       ON-SCREEN TOUCH ROTATION PAD & CAMERA PRESETS
+       ========================================================================== */
+    .controls-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px 12px;
+      background: rgba(15, 22, 36, 0.96);
+      border-top: 1px solid var(--border-subtle);
+      z-index: 20;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .rot-btn {
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      min-height: 38px;
+    }
+
+    .rot-btn:hover {
+      border-color: var(--accent-indigo);
+    }
+
+    .face-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      min-height: 36px;
+    }
+
+    .hint-caption {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       3. RIGHT / BOTTOM: STUDIO INSPECTOR, FILTERS, QUIZ & 2D NET
+       ========================================================================== */
+    .sidebar-pane {
+      width: 100%;
+      background: var(--bg-panel);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar-pane {
+        width: 440px;
+        height: 100%;
+        overflow-y: auto;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .mono-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .segmented-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: #24324d;
+      color: #ffffff;
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .toggle-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .toggle-card.amber-border {
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+
+    .toggle-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .toggle-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .switch-pill {
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: #334155;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .switch-pill.on-amber {
+      background: var(--accent-amber);
+    }
+
+    .switch-pill.on-indigo {
+      background: var(--accent-indigo);
+    }
+
+    .switch-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.15s;
+    }
+
+    .switch-pill.on-amber .switch-knob,
+    .switch-pill.on-indigo .switch-knob {
+      transform: translateX(14px);
+    }
+
+    /* Sticker & OP Setup Inspector */
+    .insp-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .insp-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .insp-case-tag {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.8;
+      margin-top: 1px;
+    }
+
+    .insp-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .insp-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .role-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .insp-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .siblings-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .siblings-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sib-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .sib-btn.active {
+      box-shadow: 0 0 0 2px #6366f1, 0 0 0 3px #ffffff;
+    }
+
+    .op-box {
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: var(--bg-input);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .op-box.buffer-mode {
+      background: rgba(120, 53, 15, 0.25);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .op-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+
+    .op-formula {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #fcd34d;
+      background: #080c14;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-word;
+    }
+
+    .op-note {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    /* Quiz Mode Panel */
+    .quiz-card {
+      background: linear-gradient(145deg, rgba(49, 46, 129, 0.45), var(--bg-card));
+      border: 1px solid rgba(99, 102, 241, 0.5);
+    }
+
+    .quiz-scopes {
+      display: inline-flex;
+      background: var(--bg-input);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .qscope-btn {
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .qscope-btn.active {
+      background: var(--accent-indigo);
+      color: #ffffff;
+    }
+
+    .qscope-btn.active-amber {
+      background: var(--accent-amber);
+      color: #090d16;
+    }
+
+    .quiz-prompt-box {
+      background: var(--bg-input);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .quiz-sub {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .quiz-letter {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 4px 0;
+    }
+
+    .quiz-feedback {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a5b4fc;
+    }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quiz-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    /* Synchronized 2D Unfolded Net */
+    .net-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot-emerald {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+    }
+
+    .net-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 2px;
+      width: 100%;
+      max-width: 390px;
+      margin: 4px auto 0;
+      user-select: none;
+    }
+
+    .net-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      position: relative;
+    }
+
+    .net-cell.center-cell {
+      font-family: var(--font-sans);
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- ========================================================================
+         LEFT / TOP: PURE NATIVE CSS 3D VIEWPORT & DIRECT TOUCH CONTROLS
+         ======================================================================== -->
+    <main class="viewport-pane">
+      <!-- Header Bar -->
+      <header class="top-bar">
+        <div class="brand-group">
+          <div class="logo-badge">OP</div>
+          <div>
+            <div class="brand-title">3BLD Speffz Trainer</div>
+            <div id="header-orient-subtitle" class="brand-subtitle">White Top • Green Front • Red Right</div>
+          </div>
+
+          <select id="orientation-select" class="orient-select" onchange="changeOrientation(this.value)" aria-label="Cube Orientation">
+            <option value="WCA" selected>White Top / Green Front (Standard Speffz)</option>
+            <option value="WG_R">White Top / Green Right</option>
+            <option value="YR_F">Yellow Top / Red Front (Net Ref)</option>
+          </select>
+
+          <div class="buffer-pills">
+            <button type="button" class="pill-buffer" onclick="focusBuffer('BM')" title="Focus Edge Buffer BM (UR)">
+              <span class="dot-amber"></span>
+              <span>Edge Buffer: BM</span>
+            </button>
+            <button type="button" class="pill-buffer" onclick="focusBuffer('aer')" title="Focus Corner Buffer aer (UBL)">
+              <span class="dot-amber"></span>
+              <span>Corner Buffer: aer</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-switch">
+          <button type="button" id="btn-mode-explore" class="mode-btn active" onclick="setMode('explore')">Explore &amp; Setup</button>
+          <button type="button" id="btn-mode-quiz" class="mode-btn" onclick="setMode('quiz')">Quiz Mode</button>
+        </div>
+      </header>
+
+      <!-- 3D Touch Stage -->
+      <div id="stage">
+        <div class="cube-floor-shadow"></div>
+        <div id="stage-angle-badge" class="stage-angle-badge">Pitch -24° • Yaw -34°</div>
+
+        <!-- 6-Faced Pure CSS 3D Rubik's Cube -->
+        <div id="cube">
+          <div id="face-U" class="cube-face face-U"></div>
+          <div id="face-F" class="cube-face face-F"></div>
+          <div id="face-R" class="cube-face face-R"></div>
+          <div id="face-B" class="cube-face face-B"></div>
+          <div id="face-L" class="cube-face face-L"></div>
+          <div id="face-D" class="cube-face face-D"></div>
+        </div>
+      </div>
+
+      <!-- Direct Inline-OnClick Rotation Pad & Face Presets -->
+      <div class="controls-deck">
+        <div class="control-row">
+          <button type="button" class="rot-btn" onclick="stepRotate(0, 35)">◀ Left</button>
+          <button type="button" class="rot-btn" onclick="stepRotate(0, -35)">▶ Right</button>
+          <button type="button" class="rot-btn" onclick="stepRotate(30, 0)">▲ Up</button>
+          <button type="button" class="rot-btn" onclick="stepRotate(-30, 0)">▼ Down</button>
+          <button type="button" class="rot-btn" onclick="resetCubeView()">Reset</button>
+        </div>
+
+        <div class="control-row">
+          <button type="button" id="cam-btn-U" class="face-btn" onclick="snapToFace('U')" style="color:#f8fafc;">U • White</button>
+          <button type="button" id="cam-btn-F" class="face-btn" onclick="snapToFace('F')" style="color:#4ade80;">F • Green</button>
+          <button type="button" id="cam-btn-R" class="face-btn" onclick="snapToFace('R')" style="color:#f87171;">R • Red</button>
+          <button type="button" id="cam-btn-B" class="face-btn" onclick="snapToFace('B')" style="color:#60a5fa;">B • Blue</button>
+          <button type="button" id="cam-btn-L" class="face-btn" onclick="snapToFace('L')" style="color:#fb923c;">L • Orange</button>
+          <button type="button" id="cam-btn-D" class="face-btn" onclick="snapToFace('D')" style="color:#facc15;">D • Yellow</button>
+        </div>
+
+        <div class="hint-caption">
+          Slide 1 finger anywhere on the cube or tap the buttons above to turn • Tap any sticker to inspect OP setup
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================================
+         RIGHT / BOTTOM: QUIZ PANEL, STUDY FILTERS, OP INSPECTOR & 2D NET
+         ======================================================================== -->
+    <aside class="sidebar-pane">
+
+      <!-- QUIZ MODE CARD -->
+      <section id="panel-quiz" class="card quiz-card hidden">
+        <div class="card-header">
+          <span class="section-title" style="color:#c7d2fe;">Recall Quiz Mode</span>
+          <div class="quiz-scopes">
+            <button type="button" data-qscope="all" class="qscope-btn active" onclick="setQuizScope('all')">All</button>
+            <button type="button" data-qscope="edges" class="qscope-btn" onclick="setQuizScope('edges')">Edges</button>
+            <button type="button" data-qscope="corners" class="qscope-btn" onclick="setQuizScope('corners')">Corners</button>
+            <button type="button" data-qscope="buffers" class="qscope-btn" onclick="setQuizScope('buffers')" style="color:#fcd34d;">BM / aer</button>
+          </div>
+        </div>
+
+        <div class="quiz-prompt-box">
+          <div id="quiz-prompt-subtitle" class="quiz-sub">Find Edge Sticker (UPPERCASE)</div>
+          <div id="quiz-prompt-letter" class="quiz-letter">R</div>
+          <div id="quiz-feedback" class="quiz-feedback">Tap the matching sticker on the 3D cube</div>
+        </div>
+
+        <div class="quiz-footer">
+          <div class="quiz-stats">
+            <span>Streak: <strong id="quiz-streak" style="color:#34d399; font-family:var(--font-mono);">0</strong></span>
+            <span style="color:var(--border-strong);">|</span>
+            <span>Score: <strong id="quiz-score" style="color:#ffffff; font-family:var(--font-mono);">0/0</strong></span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="rot-btn" onclick="quizHint()" style="border-color:rgba(245,158,11,0.4); color:#fcd34d;">Rotate Hint</button>
+            <button type="button" class="rot-btn" onclick="quizSkip()">Skip</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISIBILITY & STUDY FILTERS CARD -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="section-title">Visibility &amp; Study Filters</h2>
+          <span class="mono-note">UPPER=Edge • lower=Corner</span>
+        </div>
+
+        <div class="segmented-3">
+          <button type="button" data-filter="all" class="seg-btn active" onclick="setPieceFilter('all')">All 48</button>
+          <button type="button" data-filter="edges" class="seg-btn" onclick="setPieceFilter('edges')">Edges (A–X)</button>
+          <button type="button" data-filter="corners" class="seg-btn" onclick="setPieceFilter('corners')">Corners (a–x)</button>
+        </div>
+
+        <div class="toggle-grid">
+          <button type="button" class="toggle-card amber-border" onclick="toggleBuffers()">
+            <div>
+              <div class="toggle-title" style="color:#fde68a;">Show Buffer Pieces</div>
+              <div class="toggle-sub">BM (UR) &amp; aer (UBL) + Targets</div>
+            </div>
+            <span id="badge-buffers" class="switch-pill on-amber">
+              <span class="switch-knob"></span>
+            </span>
+          </button>
+
+          <button type="button" class="toggle-card" onclick="togglePeek()">
+            <div>
+              <div class="toggle-title">Memory Peek Mode</div>
+              <div class="toggle-sub">Hide letters until tapped</div>
+            </div>
+            <span id="badge-peek" class="switch-pill">
+              <span class="switch-knob"></span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STICKER & OLD POCHMANN SETUP INSPECTOR CARD -->
+      <section id="panel-inspector" class="card">
+        <div class="insp-top">
+          <div id="insp-badge" class="insp-badge" style="background:#ffffff; color:#090d16;">
+            <span id="insp-letter">B</span>
+            <span id="insp-case-tag" class="insp-case-tag">UPPER</span>
+          </div>
+          <div>
+            <div class="insp-title-row">
+              <h3 id="insp-title" class="insp-title">UR Edge Sticker</h3>
+              <span id="insp-role-pill" class="role-pill" style="background:rgba(245,158,11,0.2); color:#fcd34d;">Edge Buffer</span>
+            </div>
+            <div class="insp-meta">
+              Face: <strong id="insp-face" style="color:#f8fafc;">Up (White)</strong> • <span id="insp-case">UPPERCASE = Edge</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="siblings-bar">
+          <span>Same 3D Piece Stickers:</span>
+          <div id="insp-siblings" class="siblings-list"></div>
+        </div>
+
+        <div id="insp-op-box" class="op-box buffer-mode">
+          <div class="op-box-head">
+            <strong id="insp-op-header" style="color:#fbbf24; text-transform:uppercase; letter-spacing:0.05em;">Edge Buffer Piece (BM)</strong>
+            <span id="insp-method-tag" style="font-family:var(--font-mono); color:var(--text-muted);">UR Edge • Cycle End</span>
+          </div>
+          <div id="insp-op-formula" class="op-formula">EDGE BUFFER: BM (UR)</div>
+          <p id="insp-op-note" class="op-note"></p>
+        </div>
+      </section>
+
+      <!-- SYNCHRONIZED 2D UNFOLDED NET CARD -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="section-title">2D Speffz Net Reference</h2>
+            <div style="font-size:10px; color:var(--text-dim); margin-top:2px;">Tap any cell to sync &amp; rotate 3D cube</div>
+          </div>
+          <div class="net-legend">
+            <span class="legend-item"><span class="dot-amber"></span>Buffer</span>
+            <span class="legend-item"><span class="dot-emerald"></span>Target</span>
+          </div>
+        </div>
+
+        <div id="net-2d-grid" class="net-grid"></div>
+      </section>
+
+    </aside>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. SPEFFZ ORIENTATION PRESETS & OLD POCHMANN SETUP DATABASE
+     *    Default = WCA Standard Speffz:
+     *    Up = White, Front = Green, Right = Red, Back = Blue, Left = Orange, Down = Yellow
+     * ============================================================================
+     */
+    var ORIENTATION_PRESETS = {
+      WCA: {
+        subtitle: 'White Top • Green Front • Red Right',
+        faces: {
+          U: { name: 'Up (White)',    short: 'U', colorName: 'White',  colorHex: '#ffffff', textHex: '#090d16', btnColor: '#f8fafc', rx: -72, ry: -28 },
+          F: { name: 'Front (Green)', short: 'F', colorName: 'Green',  colorHex: '#16a34a', textHex: '#ffffff', btnColor: '#4ade80', rx: -18, ry: -22 },
+          R: { name: 'Right (Red)',   short: 'R', colorName: 'Red',    colorHex: '#dc2626', textHex: '#ffffff', btnColor: '#f87171', rx: -18, ry: -90 },
+          B: { name: 'Back (Blue)',   short: 'B', colorName: 'Blue',   colorHex: '#2563eb', textHex: '#ffffff', btnColor: '#60a5fa', rx: -18, ry: -180 },
+          L: { name: 'Left (Orange)', short: 'L', colorName: 'Orange', colorHex: '#ea580c', textHex: '#ffffff', btnColor: '#fb923c', rx: -18, ry: 90 },
+          D: { name: 'Down (Yellow)', short: 'D', colorName: 'Yellow', colorHex: '#eab308', textHex: '#090d16', btnColor: '#facc15', rx: 72,  ry: -28 }
+        }
+      },
+      WG_R: {
+        subtitle: 'White Top • Orange Front • Green Right',
+        faces: {
+          U: { name: 'Up (White)',     short: 'U', colorName: 'White',  colorHex: '#ffffff', textHex: '#090d16', btnColor: '#f8fafc', rx: -72, ry: -28 },
+          F: { name: 'Front (Orange)', short: 'F', colorName: 'Orange', colorHex: '#ea580c', textHex: '#ffffff', btnColor: '#fb923c', rx: -18, ry: -22 },
+          R: { name: 'Right (Green)',  short: 'R', colorName: 'Green',  colorHex: '#16a34a', textHex: '#ffffff', btnColor: '#4ade80', rx: -18, ry: -90 },
+          B: { name: 'Back (Red)',     short: 'B', colorName: 'Red',    colorHex: '#dc2626', textHex: '#ffffff', btnColor: '#f87171', rx: -18, ry: -180 },
+          L: { name: 'Left (Blue)',    short: 'L', colorName: 'Blue',   colorHex: '#2563eb', textHex: '#ffffff', btnColor: '#60a5fa', rx: -18, ry: 90 },
+          D: { name: 'Down (Yellow)',  short: 'D', colorName: 'Yellow', colorHex: '#eab308', textHex: '#090d16', btnColor: '#facc15', rx: 72,  ry: -28 }
+        }
+      },
+      YR_F: {
+        subtitle: 'Yellow Top • Red Front • Green Right',
+        faces: {
+          U: { name: 'Up (Yellow)',   short: 'U', colorName: 'Yellow', colorHex: '#eab308', textHex: '#090d16', btnColor: '#facc15', rx: -72, ry: -28 },
+          F: { name: 'Front (Red)',   short: 'F', colorName: 'Red',    colorHex: '#dc2626', textHex: '#ffffff', btnColor: '#f87171', rx: -18, ry: -22 },
+          R: { name: 'Right (Green)', short: 'R', colorName: 'Green',  colorHex: '#16a34a', textHex: '#ffffff', btnColor: '#4ade80', rx: -18, ry: -90 },
+          B: { name: 'Back (Orange)', short: 'B', colorName: 'Orange', colorHex: '#ea580c', textHex: '#ffffff', btnColor: '#fb923c', rx: -18, ry: -180 },
+          L: { name: 'Left (Blue)',   short: 'L', colorName: 'Blue',   colorHex: '#2563eb', textHex: '#ffffff', btnColor: '#60a5fa', rx: -18, ry: 90 },
+          D: { name: 'Down (White)',  short: 'D', colorName: 'White',  colorHex: '#ffffff', textHex: '#090d16', btnColor: '#f8fafc', rx: 72,  ry: -28 }
+        }
+      }
+    };
+
+    var OP_DATA = {
+      // EDGES (UPPERCASE A - X) — Buffer = BM (UR), Primary T-Perm Target = D (UL)
+      A: { setup: "Lw2 D' L2", undo: "L2 D Lw2", note: "Setup Lw2 D' L2 brings UB (AQ) to UL (D), execute T-Perm, undo L2 D Lw2." },
+      B: {
+        setup: "EDGE BUFFER: BM (UR)",
+        isBuffer: true,
+        bufferGroup: "BM",
+        note: "Edge Buffer BM (UR): 'B' (UR on White) is the primary swap sticker (swaps with 'D'/UL via T-Perm or 'C'/UF via Jb-Perm); 'M' (RU on Red) is the flipped buffer sticker. Seeing 'B' or 'M' in memo ends your current edge cycle."
+      },
+      C: { setup: "Lw2 D L2", undo: "L2 D' Lw2", note: "Setup Lw2 D L2 brings UF (CI) to UL (D) for T-Perm (undo L2 D' Lw2), or shoot with 0 setup using Jb-Perm." },
+      D: { setup: "None (Direct T-Perm Target)", isTarget: true, note: "Primary T-Perm Edge Target (UL on DE edge)! Execute T-Perm directly with zero setup moves." },
+      E: { setup: "L Dw' L", undo: "L' Dw L'", note: "Setup L Dw' L brings LU (DE) to UL (D), execute T-Perm, undo L' Dw L'." },
+      F: { setup: "Dw' L", undo: "L' Dw", note: "Setup Dw' L brings LF (FL) to UL (D), execute T-Perm, undo L' Dw." },
+      G: { setup: "L' Dw' L", undo: "L' Dw L", note: "Setup L' Dw' L brings LD (GX) to UL (D), execute T-Perm, undo L' Dw L." },
+      H: { setup: "Dw L'", undo: "L Dw'", note: "Setup Dw L' brings LB (HR) to UL (D), execute T-Perm, undo L Dw'." },
+      I: { setup: "Lw D' L2", undo: "L2 D Lw'", note: "Setup Lw D' L2 brings FU (CI) to UL (D), execute T-Perm, undo L2 D Lw'." },
+      J: { setup: "Dw2 L", undo: "L' Dw2", note: "Setup Dw2 L brings FR (JP) to UL (D), execute T-Perm, undo L' Dw2." },
+      K: { setup: "Lw D L2", undo: "L2 D' Lw'", note: "Setup Lw D L2 brings FD (KU) to UL (D), execute T-Perm, undo L2 D' Lw'." },
+      L: { setup: "L'", undo: "L", note: "Single turn L' brings FL (FL) directly to UL (D), execute T-Perm, undo L." },
+      M: {
+        setup: "EDGE BUFFER: BM (RU)",
+        isBuffer: true,
+        bufferGroup: "BM",
+        note: "Edge Buffer BM (UR): 'B' (UR on White) is the primary swap sticker; 'M' (RU on Red) is the flipped buffer sticker. Seeing 'B' or 'M' in memo ends your current edge cycle."
+      },
+      N: { setup: "Dw L", undo: "L' Dw'", note: "Setup Dw L brings RB (NT) to UL (D), execute T-Perm, undo L' Dw'." },
+      O: { setup: "D' Lw D L2", undo: "L2 D' Lw' D", note: "Setup D' Lw D L2 brings RD (OV) to UL (D), execute T-Perm, undo L2 D' Lw' D." },
+      P: { setup: "Dw' L'", undo: "L Dw", note: "Setup Dw' L' brings RF (JP) to UL (D), execute T-Perm, undo L Dw." },
+      Q: { setup: "Lw' D L2", undo: "L2 D' Lw", note: "Setup Lw' D L2 brings BU (AQ) to UL (D), execute T-Perm, undo L2 D' Lw." },
+      R: { setup: "L", undo: "L'", note: "Single turn L brings BR (HR) directly to UL (D), execute T-Perm, undo L'." },
+      S: { setup: "Lw' D' L2", undo: "L2 D Lw", note: "Setup Lw' D' L2 brings BD (SW) to UL (D), execute T-Perm, undo L2 D Lw." },
+      T: { setup: "Dw2 L'", undo: "L Dw2", note: "Setup Dw2 L' brings BL (NT) to UL (D), execute T-Perm, undo L Dw2." },
+      U: { setup: "D' L2", undo: "L2 D", note: "Setup D' L2 brings DF (KU) to UL (D), execute T-Perm, undo L2 D." },
+      V: { setup: "D2 L2", undo: "L2 D2", note: "Setup D2 L2 brings DR (OV) to UL (D), execute T-Perm, undo L2 D2." },
+      W: { setup: "D L2", undo: "L2 D'", note: "Setup D L2 brings DB (SW) to UL (D), execute T-Perm, undo L2 D'." },
+      X: { setup: "L2", undo: "L2", note: "Half turn L2 lifts DL (GX) directly to UL (D), execute T-Perm, undo L2." },
+
+      // CORNERS (lowercase a - x) — Buffer = aer (UBL), Primary Modified Y-Perm Target = p (RFD on kpv corner)
+      a: {
+        setup: "CORNER BUFFER: aer (UBL)",
+        isBuffer: true,
+        bufferGroup: "aer",
+        note: "Corner Buffer aer (UBL): 'a' (UBL on White) is the primary swap sticker (swaps with 'p'/RFD on Red via Modified Y-Perm); 'e' (Orange) and 'r' (Blue) are twisted buffer stickers."
+      },
+      b: { setup: "R D'", undo: "D R'", note: "Setup R D' puts UBR (bnq) into RFD target (p), execute Mod Y-Perm, undo D R'." },
+      c: { setup: "F", undo: "F'", note: "Single turn F puts UFR (cjm) into RFD target (p), execute Mod Y-Perm, undo F'." },
+      d: { setup: "F R'", undo: "R F'", note: "Setup F R' puts UFL (dfi) into RFD target (p), execute Mod Y-Perm, undo R F'." },
+      e: {
+        setup: "CORNER BUFFER: aer (LBU)",
+        isBuffer: true,
+        bufferGroup: "aer",
+        note: "Corner Buffer aer (UBL): 'a' (White) is the primary swap sticker; 'e' (Orange) and 'r' (Blue) are twisted buffer stickers. Seeing a, e, or r ends your current corner cycle."
+      },
+      f: { setup: "F2", undo: "F2", note: "Half turn F2 puts LUF (dfi) into RFD target (p), execute Mod Y-Perm, undo F2." },
+      g: { setup: "D", undo: "D'", note: "Single turn D puts LDF (glu) into RFD target (p), execute Mod Y-Perm, undo D'." },
+      h: { setup: "D2", undo: "D2", note: "Half turn D2 puts LBD (hsx) into RFD target (p), execute Mod Y-Perm, undo D2." },
+      i: { setup: "F' D", undo: "D' F", note: "Setup F' D puts FUL (dfi) into RFD target (p), execute Mod Y-Perm, undo D' F." },
+      j: { setup: "F2 D", undo: "D' F2", note: "Setup F2 D puts FUR (cjm) into RFD target (p), execute Mod Y-Perm, undo D' F2." },
+      k: { setup: "F D", undo: "D' F'", note: "Setup F D puts FDR (kpv) into RFD target (p), execute Mod Y-Perm, undo D' F'." },
+      l: { setup: "D F D", undo: "D' F' D'", note: "Setup D F D puts FDL (glu) into RFD target (p), execute Mod Y-Perm, undo D' F' D'." },
+      m: { setup: "R'", undo: "R", note: "Single turn R' puts RUF (cjm) into RFD target (p), execute Mod Y-Perm, undo R." },
+      n: { setup: "R2", undo: "R2", note: "Half turn R2 puts RUB (bnq) into RFD target (p), execute Mod Y-Perm, undo R2." },
+      o: { setup: "R", undo: "R'", note: "Single turn R puts RDB (otw) into RFD target (p), execute Mod Y-Perm, undo R'." },
+      p: { setup: "None (Direct Mod Y-Perm Target)", isTarget: true, note: "Primary Corner Target (RFD on kpv corner)! Execute Modified Y-Perm directly with zero setup moves." },
+      q: { setup: "R' F", undo: "F' R", note: "Setup R' F puts BUR (bnq) into RFD target (p), execute Mod Y-Perm, undo F' R." },
+      r: {
+        setup: "CORNER BUFFER: aer (BUL)",
+        isBuffer: true,
+        bufferGroup: "aer",
+        note: "Corner Buffer aer (UBL): 'a' (White) is the primary swap sticker; 'e' (Orange) and 'r' (Blue) are twisted buffer stickers. Seeing a, e, or r ends your current corner cycle."
+      },
+      s: { setup: "D2 F D", undo: "D' F' D2", note: "Setup D2 F D puts BDL (hsx) into RFD target (p), execute Mod Y-Perm, undo D' F' D2." },
+      t: { setup: "D'", undo: "D", note: "Single turn D' puts BDR (otw) into RFD target (p), execute Mod Y-Perm, undo D." },
+      u: { setup: "F'", undo: "F", note: "Single turn F' puts DFL (glu) into RFD target (p), execute Mod Y-Perm, undo F." },
+      v: { setup: "R' D'", undo: "D R", note: "Setup R' D' puts DFR (kpv) into RFD target (p), execute Mod Y-Perm, undo D R." },
+      w: { setup: "D' R' D'", undo: "D R D", note: "Setup D' R' D' puts DBR (otw) into RFD target (p), execute Mod Y-Perm, undo D R D." },
+      x: { setup: "D F'", undo: "F D'", note: "Setup D F' puts DBL (hsx) into RFD target (p), execute Mod Y-Perm, undo F D'." }
+    };
+
+    /**
+     * Exact 54-sticker Speffz coordinates matching speedcube.quest
+     * Corners = lowercase (a-x), Edges = UPPERCASE (A-X)
+     */
+    var STICKERS_DATA = [
+      // UP (+Y): a A b / D (Up) B / d C c
+      { letter: 'a', face: 'U', pos: [-1, 1, -1], netRow: 0, netCol: 3 },
+      { letter: 'A', face: 'U', pos: [ 0, 1, -1], netRow: 0, netCol: 4 },
+      { letter: 'b', face: 'U', pos: [ 1, 1, -1], netRow: 0, netCol: 5 },
+      { letter: 'D', face: 'U', pos: [-1, 1,  0], netRow: 1, netCol: 3 },
+      { letter: 'Up', face: 'U', pos: [0, 1,  0], netRow: 1, netCol: 4, isCenter: true },
+      { letter: 'B', face: 'U', pos: [ 1, 1,  0], netRow: 1, netCol: 5 },
+      { letter: 'd', face: 'U', pos: [-1, 1,  1], netRow: 2, netCol: 3 },
+      { letter: 'C', face: 'U', pos: [ 0, 1,  1], netRow: 2, netCol: 4 },
+      { letter: 'c', face: 'U', pos: [ 1, 1,  1], netRow: 2, netCol: 5 },
+
+      // FRONT (+Z): i I j / L (Front) J / l K k
+      { letter: 'i', face: 'F', pos: [-1,  1, 1], netRow: 3, netCol: 3 },
+      { letter: 'I', face: 'F', pos: [ 0,  1, 1], netRow: 3, netCol: 4 },
+      { letter: 'j', face: 'F', pos: [ 1,  1, 1], netRow: 3, netCol: 5 },
+      { letter: 'L', face: 'F', pos: [-1,  0, 1], netRow: 4, netCol: 3 },
+      { letter: 'Front', face: 'F', pos: [0, 0, 1], netRow: 4, netCol: 4, isCenter: true },
+      { letter: 'J', face: 'F', pos: [ 1,  0, 1], netRow: 4, netCol: 5 },
+      { letter: 'l', face: 'F', pos: [-1, -1, 1], netRow: 5, netCol: 3 },
+      { letter: 'K', face: 'F', pos: [ 0, -1, 1], netRow: 5, netCol: 4 },
+      { letter: 'k', face: 'F', pos: [ 1, -1, 1], netRow: 5, netCol: 5 },
+
+      // RIGHT (+X): m M n / P (Right) N / p O o
+      { letter: 'm', face: 'R', pos: [1,  1,  1], netRow: 3, netCol: 6 },
+      { letter: 'M', face: 'R', pos: [1,  1,  0], netRow: 3, netCol: 7 },
+      { letter: 'n', face: 'R', pos: [1,  1, -1], netRow: 3, netCol: 8 },
+      { letter: 'P', face: 'R', pos: [1,  0,  1], netRow: 4, netCol: 6 },
+      { letter: 'Right', face: 'R', pos: [1, 0, 0], netRow: 4, netCol: 7, isCenter: true },
+      { letter: 'N', face: 'R', pos: [1,  0, -1], netRow: 4, netCol: 8 },
+      { letter: 'p', face: 'R', pos: [1, -1,  1], netRow: 5, netCol: 6 },
+      { letter: 'O', face: 'R', pos: [1, -1,  0], netRow: 5, netCol: 7 },
+      { letter: 'o', face: 'R', pos: [1, -1, -1], netRow: 5, netCol: 8 },
+
+      // BACK (-Z): q Q r / T (Back) R / t S s
+      { letter: 'q', face: 'B', pos: [ 1,  1, -1], netRow: 3, netCol: 9 },
+      { letter: 'Q', face: 'B', pos: [ 0,  1, -1], netRow: 3, netCol: 10 },
+      { letter: 'r', face: 'B', pos: [-1,  1, -1], netRow: 3, netCol: 11 },
+      { letter: 'T', face: 'B', pos: [ 1,  0, -1], netRow: 4, netCol: 9 },
+      { letter: 'Back', face: 'B', pos: [0, 0, -1], netRow: 4, netCol: 10, isCenter: true },
+      { letter: 'R', face: 'B', pos: [-1,  0, -1], netRow: 4, netCol: 11 },
+      { letter: 't', face: 'B', pos: [ 1, -1, -1], netRow: 5, netCol: 9 },
+      { letter: 'S', face: 'B', pos: [ 0, -1, -1], netRow: 5, netCol: 10 },
+      { letter: 's', face: 'B', pos: [-1, -1, -1], netRow: 5, netCol: 11 },
+
+      // LEFT (-X): e E f / H (Left) F / h G g
+      { letter: 'e', face: 'L', pos: [-1,  1, -1], netRow: 3, netCol: 0 },
+      { letter: 'E', face: 'L', pos: [-1,  1,  0], netRow: 3, netCol: 1 },
+      { letter: 'f', face: 'L', pos: [-1,  1,  1], netRow: 3, netCol: 2 },
+      { letter: 'H', face: 'L', pos: [-1,  0, -1], netRow: 4, netCol: 0 },
+      { letter: 'Left', face: 'L', pos: [-1, 0, 0], netRow: 4, netCol: 1, isCenter: true },
+      { letter: 'F', face: 'L', pos: [-1,  0,  1], netRow: 4, netCol: 2 },
+      { letter: 'h', face: 'L', pos: [-1, -1, -1], netRow: 5, netCol: 0 },
+      { letter: 'G', face: 'L', pos: [-1, -1,  0], netRow: 5, netCol: 1 },
+      { letter: 'g', face: 'L', pos: [-1, -1,  1], netRow: 5, netCol: 2 },
+
+      // DOWN (-Y): u U v / X (Down) V / x W w
+      { letter: 'u', face: 'D', pos: [-1, -1,  1], netRow: 6, netCol: 3 },
+      { letter: 'U', face: 'D', pos: [ 0, -1,  1], netRow: 6, netCol: 4 },
+      { letter: 'v', face: 'D', pos: [ 1, -1,  1], netRow: 6, netCol: 5 },
+      { letter: 'X', face: 'D', pos: [-1, -1,  0], netRow: 7, netCol: 3 },
+      { letter: 'Down', face: 'D', pos: [0, -1, 0], netRow: 7, netCol: 4, isCenter: true },
+      { letter: 'V', face: 'D', pos: [ 1, -1,  0], netRow: 7, netCol: 5 },
+      { letter: 'x', face: 'D', pos: [-1, -1, -1], netRow: 8, netCol: 3 },
+      { letter: 'W', face: 'D', pos: [ 0, -1, -1], netRow: 8, netCol: 4 },
+      { letter: 'w', face: 'D', pos: [ 1, -1, -1], netRow: 8, netCol: 5 }
+    ];
+
+    var CUBIE_STICKERS_MAP = {};
+    STICKERS_DATA.forEach(function (s) {
+      var x = s.pos[0], y = s.pos[1], z = s.pos[2];
+      s.cubieKey = x + ',' + y + ',' + z;
+      var nonZero = Math.abs(x) + Math.abs(y) + Math.abs(z);
+      s.pieceType = nonZero === 3 ? 'corner' : (nonZero === 2 ? 'edge' : 'center');
+
+      var otherFaces = [];
+      if (y === 1 && s.face !== 'U') otherFaces.push('U');
+      if (y === -1 && s.face !== 'D') otherFaces.push('D');
+      if (z === 1 && s.face !== 'F') otherFaces.push('F');
+      if (z === -1 && s.face !== 'B') otherFaces.push('B');
+      if (x === 1 && s.face !== 'R') otherFaces.push('R');
+      if (x === -1 && s.face !== 'L') otherFaces.push('L');
+      s.anatomy = s.face + otherFaces.join('');
+
+      if (!CUBIE_STICKERS_MAP[s.cubieKey]) CUBIE_STICKERS_MAP[s.cubieKey] = [];
+      CUBIE_STICKERS_MAP[s.cubieKey].push(s);
+    });
+
+    /**
+     * ============================================================================
+     * 2. APPLICATION STATE & SYNCHRONOUS CSS 3D ROTATION ENGINE
+     * ============================================================================
+     */
+    var rx = -24;
+    var ry = -34;
+
+    var state = {
+      orientation: 'WCA',
+      mode: 'explore',
+      selectedLetter: 'B',
+      pieceFilter: 'all',
+      highlightBuffers: true,
+      memoryPeek: false,
+      quizFlashMap: {},
+      quiz: {
+        scope: 'all',
+        targetLetter: null,
+        streak: 0,
+        correct: 0,
+        total: 0,
+        locked: false
+      }
+    };
+
+    var cubeEl = document.getElementById('cube');
+    var stageEl = document.getElementById('stage');
+    var angleBadgeEl = document.getElementById('stage-angle-badge');
+    var tileButtonsMap = {};
+    var netCellMap = {};
+
+    function getFaceConfig() {
+      return ORIENTATION_PRESETS[state.orientation].faces;
+    }
+
+    function applyCubeTransform(smooth) {
+      if (smooth) {
+        cubeEl.classList.add('smooth-transition');
+      } else {
+        cubeEl.classList.remove('smooth-transition');
+      }
+      cubeEl.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+      cubeEl.style.webkitTransform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+      if (angleBadgeEl) {
+        angleBadgeEl.textContent = 'Pitch ' + Math.round(rx) + '° • Yaw ' + Math.round(ry) + '°';
+      }
+    }
+
+    // Global window functions for inline onclick attributes
+    window.stepRotate = function (dRx, dRy) {
+      rx = Math.max(-85, Math.min(85, rx + dRx));
+      ry = ry + dRy;
+      applyCubeTransform(true);
+    };
+
+    window.resetCubeView = function () {
+      rx = -24;
+      ry = -34;
+      applyCubeTransform(true);
+    };
+
+    window.snapToFace = function (faceCode) {
+      var faceMeta = getFaceConfig()[faceCode];
+      if (!faceMeta) return;
+      rx = faceMeta.rx;
+      ry = faceMeta.ry;
+      applyCubeTransform(true);
+    };
+
+    window.focusBuffer = function (bufName) {
+      if (state.mode === 'quiz') {
+        window.setMode('explore');
+      }
+      if (bufName === 'BM') {
+        state.selectedLetter = 'B';
+        rx = -34;
+        ry = -44;
+      } else {
+        state.selectedLetter = 'a';
+        rx = -34;
+        ry = 136;
+      }
+      applyCubeTransform(true);
+      refreshAllStickers();
+      updateInspectorPanel();
+    };
+
+    window.changeOrientation = function (val) {
+      state.orientation = val;
+      refreshHeaderAndFaceButtons();
+      refreshAllStickers();
+      updateInspectorPanel();
+    };
+
+    window.setMode = function (newMode) {
+      state.mode = newMode;
+      document.getElementById('btn-mode-explore').classList.toggle('active', newMode === 'explore');
+      document.getElementById('btn-mode-quiz').classList.toggle('active', newMode === 'quiz');
+
+      var panelQuiz = document.getElementById('panel-quiz');
+      var panelInspector = document.getElementById('panel-inspector');
+
+      if (newMode === 'quiz') {
+        panelQuiz.classList.remove('hidden');
+        panelInspector.classList.add('hidden');
+        nextQuizQuestion();
+      } else {
+        panelQuiz.classList.add('hidden');
+        panelInspector.classList.remove('hidden');
+        refreshAllStickers();
+      }
+    };
+
+    window.setPieceFilter = function (filterVal) {
+      state.pieceFilter = filterVal;
+      document.querySelectorAll('.seg-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === filterVal);
+      });
+      refreshAllStickers();
+    };
+
+    window.toggleBuffers = function () {
+      state.highlightBuffers = !state.highlightBuffers;
+      document.getElementById('badge-buffers').classList.toggle('on-amber', state.highlightBuffers);
+      refreshAllStickers();
+    };
+
+    window.togglePeek = function () {
+      state.memoryPeek = !state.memoryPeek;
+      document.getElementById('badge-peek').classList.toggle('on-indigo', state.memoryPeek);
+      refreshAllStickers();
+    };
+
+    window.setQuizScope = function (scope) {
+      state.quiz.scope = scope;
+      document.querySelectorAll('.qscope-btn').forEach(function (b) {
+        b.classList.remove('active', 'active-amber');
+        if (b.getAttribute('data-qscope') === scope) {
+          b.classList.add(scope === 'buffers' ? 'active-amber' : 'active');
+        }
+      });
+      nextQuizQuestion();
+    };
+
+    window.quizHint = function () {
+      var target = STICKERS_DATA.find(function (s) { return s.letter === state.quiz.targetLetter; });
+      if (!target) return;
+      var faceMeta = getFaceConfig()[target.face];
+      rx = faceMeta.rx;
+      ry = faceMeta.ry;
+      applyCubeTransform(true);
+      var fb = document.getElementById('quiz-feedback');
+      fb.textContent = 'Hint: Look on the ' + faceMeta.name + ' face';
+      fb.style.color = '#fcd34d';
+    };
+
+    window.quizSkip = function () {
+      state.quiz.streak = 0;
+      document.getElementById('quiz-streak').textContent = '0';
+      nextQuizQuestion();
+    };
+
+    /**
+     * ============================================================================
+     * 3. IPAD TOUCH, POINTER & MOUSE DRAG ORBITING ON #stage
+     * ============================================================================
+     */
+    var isDragging = false;
+    var dragMoved = false;
+    var startX = 0;
+    var startY = 0;
+    var lastX = 0;
+    var lastY = 0;
+
+    function beginDrag(x, y) {
+      isDragging = true;
+      dragMoved = false;
+      startX = lastX = x;
+      startY = lastY = y;
+      cubeEl.classList.remove('smooth-transition');
+    }
+
+    function moveDrag(x, y) {
+      if (!isDragging) return;
+      var dx = x - lastX;
+      var dy = y - lastY;
+      if (Math.hypot(x - startX, y - startY) > 7) {
+        dragMoved = true;
+      }
+      lastX = x;
+      lastY = y;
+
+      ry += dx * 0.55;
+      rx = Math.max(-85, Math.min(85, rx - dy * 0.55));
+      applyCubeTransform(false);
+    }
+
+    function endDrag() {
+      isDragging = false;
+    }
+
+    // Native iOS / iPadOS Touch Events ({ passive: false } with preventDefault)
+    stageEl.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 1) {
+        beginDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    stageEl.addEventListener('touchmove', function (e) {
+      e.preventDefault();
+      if (e.touches.length === 1) {
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    stageEl.addEventListener('touchend', function (e) {
+      if (!dragMoved && e.changedTouches && e.changedTouches.length > 0) {
+        var t = e.changedTouches[0];
+        var el = document.elementFromPoint(t.clientX, t.clientY);
+        var tile = el && el.closest ? el.closest('.sticker-tile') : null;
+        if (tile && tile.dataset.letter) {
+          e.preventDefault();
+          onStickerActivated(tile.dataset.letter, false);
+        }
+      }
+      endDrag();
+    }, { passive: false });
+
+    stageEl.addEventListener('touchcancel', endDrag, { passive: false });
+
+    // Mouse / Trackpad Drag Events
+    stageEl.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      beginDrag(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mousemove', function (e) {
+      if (!isDragging) return;
+      moveDrag(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mouseup', function (e) {
+      if (!isDragging) return;
+      if (!dragMoved) {
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var tile = el && el.closest ? el.closest('.sticker-tile') : null;
+        if (tile && tile.dataset.letter) {
+          onStickerActivated(tile.dataset.letter, false);
+        }
+      }
+      endDrag();
+    });
+
+    function onStickerActivated(letter, rotateToFace) {
+      if (state.mode === 'quiz') {
+        handleQuizGuess(letter);
+        return;
+      }
+      var s = STICKERS_DATA.find(function (st) { return st.letter === letter; });
+      if (!s) return;
+      state.selectedLetter = letter;
+      if (rotateToFace) {
+        window.snapToFace(s.face);
+      }
+      refreshAllStickers();
+      updateInspectorPanel();
+    }
+
+    /**
+     * ============================================================================
+     * 4. BUILD & REFRESH 3D STICKER TILES + 2D UNFOLDED NET
+     * ============================================================================
+     */
+    function build3DCubeFaces() {
+      var faces = ['U', 'F', 'R', 'B', 'L', 'D'];
+      faces.forEach(function (faceCode) {
+        var faceContainer = document.getElementById('face-' + faceCode);
+        faceContainer.innerHTML = '';
+        var faceStickers = STICKERS_DATA.filter(function (s) { return s.face === faceCode; });
+
+        faceStickers.forEach(function (s) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sticker-tile' + (s.isCenter ? ' is-center' : (s.pieceType === 'edge' ? ' is-edge' : ''));
+          btn.setAttribute('data-letter', s.letter);
+          faceContainer.appendChild(btn);
+          tileButtonsMap[s.letter] = btn;
+        });
+      });
+    }
+
+    function build2DNet() {
+      var netGridEl = document.getElementById('net-2d-grid');
+      netGridEl.innerHTML = '';
+      for (var r = 0; r < 9; r++) {
+        for (var c = 0; c < 12; c++) {
+          var sticker = STICKERS_DATA.find(function (s) { return s.netRow === r && s.netCol === c; });
+          if (!sticker) {
+            var empty = document.createElement('div');
+            empty.style.aspectRatio = '1 / 1';
+            netGridEl.appendChild(empty);
+            continue;
+          }
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'net-cell' + (sticker.isCenter ? ' center-cell' : '');
+          btn.setAttribute('data-letter', sticker.letter);
+          btn.onclick = (function (ltr) {
+            return function () { onStickerActivated(ltr, true); };
+          })(sticker.letter);
+
+          netGridEl.appendChild(btn);
+          netCellMap[sticker.letter] = btn;
+        }
+      }
+    }
+
+    function refreshHeaderAndFaceButtons() {
+      var preset = ORIENTATION_PRESETS[state.orientation];
+      document.getElementById('header-orient-subtitle').textContent = preset.subtitle;
+
+      ['U', 'F', 'R', 'B', 'L', 'D'].forEach(function (faceCode) {
+        var faceMeta = preset.faces[faceCode];
+        var btn = document.getElementById('cam-btn-' + faceCode);
+        if (btn) {
+          btn.style.color = faceMeta.btnColor;
+          btn.textContent = faceMeta.short + ' • ' + faceMeta.colorName;
+        }
+      });
+    }
+
+    function refreshAllStickers() {
+      var faceConfig = getFaceConfig();
+      var selectedSticker = STICKERS_DATA.find(function (st) { return st.letter === state.selectedLetter; });
+      var selectedCubieKey = selectedSticker && !selectedSticker.isCenter ? selectedSticker.cubieKey : null;
+
+      STICKERS_DATA.forEach(function (s) {
+        var faceMeta = faceConfig[s.face];
+        var opInfo = OP_DATA[s.letter] || {};
+        var quizFlash = state.quizFlashMap[s.letter] || null;
+
+        var isSelected = (state.mode === 'explore') && (s.letter === state.selectedLetter);
+        var isSibling = (state.mode === 'explore') && !isSelected && selectedCubieKey && (s.cubieKey === selectedCubieKey);
+
+        var isDimmed = false;
+        if (!s.isCenter) {
+          if (state.pieceFilter === 'edges' && s.pieceType !== 'edge') isDimmed = true;
+          if (state.pieceFilter === 'corners' && s.pieceType !== 'corner') isDimmed = true;
+        }
+
+        // 1. Update 3D Sticker Button
+        var tile = tileButtonsMap[s.letter];
+        if (tile) {
+          tile.style.backgroundColor = faceMeta.colorHex;
+          tile.style.color = faceMeta.textHex;
+
+          tile.classList.toggle('dimmed', isDimmed);
+          tile.classList.toggle('selected', isSelected);
+          tile.classList.toggle('sibling', isSibling);
+          tile.classList.toggle('buffer-mark', !isSelected && !isSibling && state.highlightBuffers && !s.isCenter && Boolean(opInfo.isBuffer));
+          tile.classList.toggle('target-mark', !isSelected && !isSibling && state.highlightBuffers && !s.isCenter && Boolean(opInfo.isTarget));
+          tile.classList.toggle('flash-correct', quizFlash === 'correct');
+          tile.classList.toggle('flash-wrong', quizFlash === 'wrong');
+
+          var hideLetter = (state.memoryPeek || state.mode === 'quiz') && !s.isCenter && !isSelected && !quizFlash;
+          var html = '';
+
+          if (state.highlightBuffers && !s.isCenter && opInfo.isBuffer) {
+            html += '<span class="mini-tag">' + opInfo.bufferGroup + '</span>';
+          } else if (state.highlightBuffers && !s.isCenter && opInfo.isTarget) {
+            html += '<span class="mini-tag tgt">TGT</span>';
+          }
+
+          if (hideLetter) {
+            html += '<span class="peek-dot"></span>';
+          } else {
+            var needsBar = (s.letter === 'I' || s.letter === 'L' || s.letter === 'O');
+            html += '<span class="sticker-char' + (needsBar ? ' has-bar' : '') + '">' + s.letter + '</span>';
+          }
+
+          tile.innerHTML = html;
+        }
+
+        // 2. Update 2D Net Cell
+        var netCell = netCellMap[s.letter];
+        if (netCell) {
+          netCell.style.backgroundColor = faceMeta.colorHex;
+          netCell.style.color = faceMeta.textHex;
+          netCell.style.opacity = isDimmed ? '0.22' : '1';
+          netCell.style.transform = isSelected ? 'scale(1.12)' : 'scale(1)';
+          netCell.style.zIndex = isSelected ? '5' : '1';
+
+          if (isSelected) {
+            netCell.style.boxShadow = '0 0 0 2px #ffffff, 0 0 0 4px #6366f1';
+          } else if (isSibling) {
+            netCell.style.boxShadow = '0 0 0 2px #38bdf8';
+          } else if (state.highlightBuffers && !s.isCenter && opInfo.isBuffer) {
+            netCell.style.boxShadow = 'inset 0 0 0 2.5px #d97706';
+          } else if (state.highlightBuffers && !s.isCenter && opInfo.isTarget) {
+            netCell.style.boxShadow = 'inset 0 0 0 2.5px #059669';
+          } else {
+            netCell.style.boxShadow = 'none';
+          }
+
+          netCell.textContent = (!s.isCenter && state.mode === 'quiz') ? '•' : s.letter;
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 5. OLD POCHMANN SETUP INSPECTOR
+     * ============================================================================
+     */
+    function updateInspectorPanel() {
+      var s = STICKERS_DATA.find(function (st) { return st.letter === state.selectedLetter; }) || STICKERS_DATA[5];
+      var faceConfig = getFaceConfig();
+      var faceMeta = faceConfig[s.face];
+      var opInfo = OP_DATA[s.letter];
+
+      var badgeEl = document.getElementById('insp-badge');
+      badgeEl.style.backgroundColor = faceMeta.colorHex;
+      badgeEl.style.color = faceMeta.textHex;
+      document.getElementById('insp-letter').textContent = s.letter;
+
+      var caseTag = document.getElementById('insp-case-tag');
+      var rolePill = document.getElementById('insp-role-pill');
+
+      if (s.isCenter) {
+        caseTag.textContent = 'CENTER';
+        document.getElementById('insp-title').textContent = s.letter + ' Face Center';
+        document.getElementById('insp-case').textContent = 'Fixed Center';
+        rolePill.textContent = 'Reference';
+        rolePill.style.background = '#334155';
+        rolePill.style.color = '#e2e8f0';
+      } else if (s.pieceType === 'edge') {
+        caseTag.textContent = 'UPPER';
+        document.getElementById('insp-title').textContent = s.anatomy + ' Edge Sticker';
+        document.getElementById('insp-case').textContent = 'UPPERCASE = Edge';
+        if (opInfo && opInfo.isBuffer) {
+          rolePill.textContent = 'Edge Buffer';
+          rolePill.style.background = 'rgba(245,158,11,0.2)';
+          rolePill.style.color = '#fcd34d';
+        } else if (opInfo && opInfo.isTarget) {
+          rolePill.textContent = 'Edge Target';
+          rolePill.style.background = 'rgba(16,185,129,0.2)';
+          rolePill.style.color = '#6ee7b7';
+        } else {
+          rolePill.textContent = 'Edge';
+          rolePill.style.background = 'rgba(56,189,248,0.2)';
+          rolePill.style.color = '#7dd3fc';
+        }
+      } else {
+        caseTag.textContent = 'lower';
+        document.getElementById('insp-title').textContent = s.anatomy + ' Corner Sticker';
+        document.getElementById('insp-case').textContent = 'lowercase = Corner';
+        if (opInfo && opInfo.isBuffer) {
+          rolePill.textContent = 'Corner Buffer';
+          rolePill.style.background = 'rgba(245,158,11,0.2)';
+          rolePill.style.color = '#fcd34d';
+        } else if (opInfo && opInfo.isTarget) {
+          rolePill.textContent = 'Corner Target';
+          rolePill.style.background = 'rgba(16,185,129,0.2)';
+          rolePill.style.color = '#6ee7b7';
+        } else {
+          rolePill.textContent = 'Corner';
+          rolePill.style.background = 'rgba(168,85,247,0.2)';
+          rolePill.style.color = '#d8b4fe';
+        }
+      }
+
+      document.getElementById('insp-face').textContent = faceMeta.name;
+
+      // Connected sibling stickers on same 3D piece
+      var siblingsContainer = document.getElementById('insp-siblings');
+      siblingsContainer.innerHTML = '';
+      if (s.isCenter) {
+        siblingsContainer.innerHTML = '<span style="font-size:11px; color:var(--text-dim);">Fixed center cap</span>';
+      } else {
+        var siblings = CUBIE_STICKERS_MAP[s.cubieKey] || [];
+        siblings.forEach(function (sib) {
+          var sibFace = faceConfig[sib.face];
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sib-btn' + (sib.letter === s.letter ? ' active' : '');
+          btn.style.backgroundColor = sibFace.colorHex;
+          btn.style.color = sibFace.textHex;
+          btn.innerHTML = '<span>' + sib.letter + '</span><span style="font-size:10px; opacity:0.8;">(' + sib.face + ')</span>';
+          btn.onclick = function () { onStickerActivated(sib.letter, true); };
+          siblingsContainer.appendChild(btn);
+        });
+      }
+
+      // OP Setup / Buffer Card
+      var opBox = document.getElementById('insp-op-box');
+      var opHeader = document.getElementById('insp-op-header');
+      var methodTag = document.getElementById('insp-method-tag');
+      var formulaEl = document.getElementById('insp-op-formula');
+      var noteEl = document.getElementById('insp-op-note');
+
+      if (s.isCenter) {
+        opBox.className = 'op-box';
+        opHeader.style.color = '#94a3b8';
+        opHeader.textContent = 'Orientation Reference';
+        methodTag.textContent = 'Fixed Center';
+        formulaEl.textContent = 'Centers do not move in 3BLD';
+        noteEl.textContent = 'Keep ' + faceConfig.U.colorName + ' on Up and ' + faceConfig.F.colorName + ' on Front throughout memorization and execution.';
+      } else if (opInfo.isBuffer) {
+        opBox.className = 'op-box buffer-mode';
+        opHeader.style.color = '#fbbf24';
+        opHeader.textContent = s.pieceType === 'edge' ? 'Edge Buffer Piece (BM)' : 'Corner Buffer Piece (aer)';
+        methodTag.textContent = s.pieceType === 'edge' ? 'UR Edge • Cycle End' : 'UBL Corner • Cycle End';
+        formulaEl.textContent = opInfo.setup;
+        noteEl.textContent = opInfo.note;
+      } else if (s.pieceType === 'edge') {
+        opBox.className = 'op-box';
+        opHeader.style.color = '#818cf8';
+        opHeader.textContent = 'Old Pochmann Edge Execution';
+        methodTag.textContent = 'Buffer BM (UR) → D (UL)';
+        formulaEl.textContent = opInfo.isTarget
+          ? "T-Perm: R U R' U' R' F R2 U' R' U' R U R' F'"
+          : '[' + opInfo.setup + ']  +  T-Perm  +  [' + opInfo.undo + ']';
+        noteEl.textContent = opInfo.note;
+      } else {
+        opBox.className = 'op-box';
+        opHeader.style.color = '#818cf8';
+        opHeader.textContent = 'Old Pochmann Corner Execution';
+        methodTag.textContent = 'Buffer aer (UBL) → p (RFD)';
+        formulaEl.textContent = opInfo.isTarget
+          ? "Mod Y-Perm: R U' R' U' R U R' F' R U R' U' R' F R"
+          : '[' + opInfo.setup + ']  +  Mod Y-Perm  +  [' + opInfo.undo + ']';
+        noteEl.textContent = opInfo.note;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. INTERACTIVE RECALL QUIZ MODE
+     * ============================================================================
+     */
+    function getQuizPool() {
+      return STICKERS_DATA.filter(function (s) {
+        if (s.isCenter) return false;
+        var op = OP_DATA[s.letter] || {};
+        if (state.quiz.scope === 'buffers') return Boolean(op.isBuffer);
+        if (op.isBuffer) return false;
+        if (state.quiz.scope === 'edges') return s.pieceType === 'edge';
+        if (state.quiz.scope === 'corners') return s.pieceType === 'corner';
+        return true;
+      });
+    }
+
+    function nextQuizQuestion() {
+      var pool = getQuizPool();
+      var candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && candidate.letter === state.quiz.targetLetter) {
+        candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+      }
+      state.quiz.targetLetter = candidate.letter;
+      state.quiz.locked = false;
+
+      var op = OP_DATA[candidate.letter] || {};
+      if (op.isBuffer) {
+        document.getElementById('quiz-prompt-subtitle').textContent =
+          'Find ' + op.bufferGroup + ' Buffer Sticker (' + (candidate.pieceType === 'edge' ? 'UPPERCASE' : 'lowercase') + ')';
+      } else {
+        document.getElementById('quiz-prompt-subtitle').textContent =
+          candidate.pieceType === 'edge' ? 'Find Edge Sticker (UPPERCASE)' : 'Find Corner Sticker (lowercase)';
+      }
+      document.getElementById('quiz-prompt-letter').textContent = candidate.letter;
+      var fb = document.getElementById('quiz-feedback');
+      fb.textContent = 'Tap the matching sticker on the 3D cube';
+      fb.style.color = '#a5b4fc';
+      refreshAllStickers();
+    }
+
+    function flashSticker(letter, type) {
+      state.quizFlashMap[letter] = type;
+      refreshAllStickers();
+      setTimeout(function () {
+        delete state.quizFlashMap[letter];
+        refreshAllStickers();
+      }, 650);
+    }
+
+    function handleQuizGuess(guessedLetter) {
+      if (state.quiz.locked) return;
+      var guessed = STICKERS_DATA.find(function (s) { return s.letter === guessedLetter; });
+      if (!guessed || guessed.isCenter) return;
+
+      var fb = document.getElementById('quiz-feedback');
+      state.quiz.total += 1;
+
+      if (guessedLetter === state.quiz.targetLetter) {
+        state.quiz.locked = true;
+        state.quiz.correct += 1;
+        state.quiz.streak += 1;
+        fb.textContent = 'Spot on! "' + guessedLetter + '" is ' + guessed.anatomy + ' (' + getFaceConfig()[guessed.face].name + ')';
+        fb.style.color = '#34d399';
+        flashSticker(guessedLetter, 'correct');
+        setTimeout(nextQuizQuestion, 700);
+      } else {
+        state.quiz.streak = 0;
+        fb.textContent = 'Oops! That\'s "' + guessedLetter + '" (' + guessed.anatomy + '). Try again!';
+        fb.style.color = '#fb7185';
+        flashSticker(guessedLetter, 'wrong');
+      }
+
+      document.getElementById('quiz-streak').textContent = state.quiz.streak;
+      document.getElementById('quiz-score').textContent = state.quiz.correct + '/' + state.quiz.total;
+    }
+
+    /**
+     * ============================================================================
+     * 7. INITIALIZE APP IMMEDIATELY ON LOAD
+     * ============================================================================
+     */
+    build3DCubeFaces();
+    build2DNet();
+    refreshHeaderAndFaceButtons();
+    refreshAllStickers();
+    updateInspectorPanel();
+    applyCubeTransform(false);
+  </script>
+</body>
+</html>

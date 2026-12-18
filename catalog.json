@@ -4,7 +4,7 @@
     "tagline": "Games & tools I've built",
     "accent": "#7c5cff"
   },
-  "generatedAt": "2026-12-17T05:14:13Z",
+  "generatedAt": "2026-12-18T04:57:33Z",
   "items": [
     {
       "id": "tools/3bld-trainer",
@@ -19,6 +19,22 @@
       ],
       "icon": "🧩",
       "path": "tools/3bld-trainer/",
+      "featured": true
+    },
+    {
+      "id": "tools/cubemaster-3d",
+      "type": "tool",
+      "slug": "cubemaster-3d",
+      "title": "CubeMaster 3D — CFOP & Roux Academy",
+      "description": "Zero-dependency 3D Rubik's cube trainer for CFOP and Roux: 41 F2L, 57 OLL, 21 PLL, 42 CMLL and LSE cases with algorithms, move playback and a 2D unfolded net view.",
+      "tags": [
+        "cubing",
+        "cfop",
+        "roux",
+        "training"
+      ],
+      "icon": "🧊",
+      "path": "tools/cubemaster-3d/",
       "featured": true
     }
   ]

@@ -2,9 +2,15 @@
   "site": {
     "title": "Hdsh-Straights",
     "tagline": "Games & tools I've built",
-    "accent": "#7c5cff"
+    "accent": "#7c5cff",
+    "categories": {
+      "Rubik's cube": {
+        "icon": "🧊",
+        "description": "Cube trainers and solvers: 3BLD blindfold practice and CFOP/Roux case drills."
+      }
+    }
   },
-  "generatedAt": "2026-12-18T05:05:24Z",
+  "generatedAt": "2026-12-18T05:10:12Z",
   "items": [
     {
       "id": "tools/3bld-trainer",

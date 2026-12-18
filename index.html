@@ -72,6 +72,21 @@
     .meta-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
     .count { color: var(--muted); font-size: .9rem; }
 
+    .catalog { display: flex; flex-direction: column; gap: 30px; }
+    .category { min-width: 0; }
+    .category-title {
+      display: flex; align-items: center; gap: 10px; margin: 0 0 12px;
+      font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em;
+    }
+    .category-title::before {
+      content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    .category-count {
+      color: var(--muted); font-size: .78rem; font-weight: 600; padding: 1px 9px; border-radius: 999px;
+      background: var(--bg-soft); border: 1px solid var(--line);
+    }
+
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
     .card {
       display: flex; flex-direction: column; gap: 8px;
@@ -144,7 +159,7 @@
     </section>
 
     <div class="meta-row"><span class="count" id="count" aria-live="polite"></span></div>
-    <main class="grid" id="grid"></main>
+    <main class="catalog" id="catalog"></main>
 
     <footer id="footer"></footer>
   </div>
@@ -156,7 +171,7 @@
   <script>
     (function () {
       "use strict";
-      var grid = document.getElementById("grid");
+      var catalogEl = document.getElementById("catalog");
       var searchInput = document.getElementById("search");
       var countEl = document.getElementById("count");
       var tabs = Array.prototype.slice.call(document.querySelectorAll(".tabs button"));
@@ -171,8 +186,56 @@
 
       function matches(item, query) {
         if (!query) return true;
-        var haystack = [item.title, item.description, (item.tags || []).join(" "), item.slug || ""].join(" ").toLowerCase();
+        var haystack = [item.title, item.description, item.category || "", (item.tags || []).join(" "), item.slug || ""].join(" ").toLowerCase();
         return query.split(/\s+/).every(function (word) { return haystack.indexOf(word) !== -1; });
+      }
+
+      function groupByCategory(items) {
+        var groups = [];
+        var byName = {};
+        items.forEach(function (item) {
+          var name = String(item.category || "").trim() || "Other";
+          if (!byName[name]) {
+            byName[name] = { name: name, items: [] };
+            groups.push(byName[name]);
+          }
+          byName[name].items.push(item);
+        });
+        return groups;
+      }
+
+      function buildCard(item) {
+        var card = el("a", "card");
+        card.href = item.path;
+        card.dataset.type = item.type;
+
+        var top = el("div", "card-top");
+        var icon = el("span", "card-icon", item.icon || (item.type === "game" ? "🎮" : "🛠️"));
+        icon.setAttribute("aria-hidden", "true");
+        var badge = el("span", "badge" + (item.type === "tool" ? " tool" : ""), item.type === "game" ? "Game" : "Tool");
+        top.appendChild(icon);
+        top.appendChild(badge);
+
+        card.appendChild(top);
+        card.appendChild(el("h2", null, item.title));
+        if (item.description) card.appendChild(el("p", null, item.description));
+
+        if (item.tags && item.tags.length) {
+          var tagRow = el("div", "tags");
+          item.tags.forEach(function (tag) { tagRow.appendChild(el("span", "tag", tag)); });
+          card.appendChild(tagRow);
+        }
+
+        var open = el("span", "open", (item.type === "game" ? "Play →" : "Open →"));
+        card.appendChild(open);
+        return card;
+      }
+
+      function showEmpty(title, fill) {
+        var empty = el("div", "empty");
+        empty.appendChild(el("strong", null, title));
+        if (fill) fill(empty);
+        catalogEl.appendChild(empty);
       }
 
       function render() {
@@ -181,60 +244,51 @@
           return (state.filter === "all" || item.type === state.filter) && matches(item, query);
         });
 
-        grid.textContent = "";
+        catalogEl.textContent = "";
         countEl.textContent = visible.length + " of " + state.items.length + " project" + (state.items.length === 1 ? "" : "s");
 
         if (!visible.length) {
-          var empty = el("div", "empty");
           if (!state.items.length) {
-            empty.appendChild(el("strong", null, "Nothing here yet"));
-            var hint = el("span", null, "Add a folder with an index.html to ");
-            hint.appendChild(el("code", null, "public/games/"));
-            hint.appendChild(document.createTextNode(" or "));
-            hint.appendChild(el("code", null, "public/tools/"));
-            hint.appendChild(document.createTextNode(", then run "));
-            hint.appendChild(el("code", null, "python scripts/build_catalog.py"));
-            hint.appendChild(document.createTextNode(" and deploy."));
-            empty.appendChild(hint);
+            showEmpty("Nothing here yet", function (empty) {
+              var hint = el("span", null, "Add a folder with an index.html to ");
+              hint.appendChild(el("code", null, "public/games/"));
+              hint.appendChild(document.createTextNode(" or "));
+              hint.appendChild(el("code", null, "public/tools/"));
+              hint.appendChild(document.createTextNode(", then run "));
+              hint.appendChild(el("code", null, "python scripts/build_catalog.py"));
+              hint.appendChild(document.createTextNode(" and deploy."));
+              empty.appendChild(hint);
+            });
           } else if (!query && state.filter !== "all") {
-            empty.appendChild(el("strong", null, "No " + state.filter + "s yet"));
-            var addHint = el("span", null, "Add a folder to ");
-            addHint.appendChild(el("code", null, "public/" + state.filter + "s/"));
-            addHint.appendChild(document.createTextNode(" and deploy."));
-            empty.appendChild(addHint);
+            showEmpty("No " + state.filter + "s yet", function (empty) {
+              var addHint = el("span", null, "Add a folder to ");
+              addHint.appendChild(el("code", null, "public/" + state.filter + "s/"));
+              addHint.appendChild(document.createTextNode(" and deploy."));
+              empty.appendChild(addHint);
+            });
           } else {
-            empty.appendChild(el("strong", null, "No matches"));
-            empty.appendChild(el("span", null, "Try a different search or filter."));
+            showEmpty("No matches", function (empty) {
+              empty.appendChild(el("span", null, "Try a different search or filter."));
+            });
           }
-          grid.appendChild(empty);
           return;
         }
 
-        visible.forEach(function (item) {
-          var card = el("a", "card");
-          card.href = item.path;
-          card.dataset.type = item.type;
-
-          var top = el("div", "card-top");
-          var icon = el("span", "card-icon", item.icon || (item.type === "game" ? "🎮" : "🛠️"));
-          icon.setAttribute("aria-hidden", "true");
-          var badge = el("span", "badge" + (item.type === "tool" ? " tool" : ""), item.type === "game" ? "Game" : "Tool");
-          top.appendChild(icon);
-          top.appendChild(badge);
-
-          card.appendChild(top);
-          card.appendChild(el("h2", null, item.title));
-          if (item.description) card.appendChild(el("p", null, item.description));
-
-          if (item.tags && item.tags.length) {
-            var tagRow = el("div", "tags");
-            item.tags.forEach(function (tag) { tagRow.appendChild(el("span", "tag", tag)); });
-            card.appendChild(tagRow);
+        var groups = groupByCategory(visible);
+        var showHeadings = groups.length > 1 || (groups.length === 1 && groups[0].name !== "Other");
+        groups.forEach(function (group) {
+          var section = el("section", "category");
+          section.dataset.category = group.name;
+          if (showHeadings) {
+            var heading = el("h2", "category-title");
+            heading.appendChild(el("span", null, group.name));
+            heading.appendChild(el("span", "category-count", String(group.items.length)));
+            section.appendChild(heading);
           }
-
-          var open = el("span", "open", (item.type === "game" ? "Play →" : "Open →"));
-          card.appendChild(open);
-          grid.appendChild(card);
+          var grid = el("div", "grid");
+          group.items.forEach(function (item) { grid.appendChild(buildCard(item)); });
+          section.appendChild(grid);
+          catalogEl.appendChild(section);
         });
       }
 
@@ -271,11 +325,11 @@
           document.getElementById("footer").textContent = "Updated " + (catalog.generatedAt || "").slice(0, 10);
         })
         .catch(function (err) {
-          grid.textContent = "";
+          catalogEl.textContent = "";
           var empty = el("div", "empty");
           empty.appendChild(el("strong", null, "Could not load catalog.json"));
           empty.appendChild(el("span", null, "Run python scripts/build_catalog.py, then deploy again. (" + err.message + ")"));
-          grid.appendChild(empty);
+          catalogEl.appendChild(empty);
         });
     })();
   </script>

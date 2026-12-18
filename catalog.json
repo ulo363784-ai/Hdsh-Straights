@@ -4,7 +4,7 @@
     "tagline": "Games & tools I've built",
     "accent": "#7c5cff"
   },
-  "generatedAt": "2026-12-18T04:57:33Z",
+  "generatedAt": "2026-12-18T05:05:24Z",
   "items": [
     {
       "id": "tools/3bld-trainer",
@@ -19,7 +19,8 @@
       ],
       "icon": "🧩",
       "path": "tools/3bld-trainer/",
-      "featured": true
+      "featured": true,
+      "category": "Rubik's cube"
     },
     {
       "id": "tools/cubemaster-3d",
@@ -35,7 +36,8 @@
       ],
       "icon": "🧊",
       "path": "tools/cubemaster-3d/",
-      "featured": true
+      "featured": true,
+      "category": "Rubik's cube"
     }
   ]
 }

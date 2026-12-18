@@ -1,0 +1,25 @@
+{
+  "site": {
+    "title": "Hdsh-Straights",
+    "tagline": "Games & tools I've built",
+    "accent": "#7c5cff"
+  },
+  "generatedAt": "2026-12-17T05:14:13Z",
+  "items": [
+    {
+      "id": "tools/3bld-trainer",
+      "type": "tool",
+      "slug": "3bld-trainer",
+      "title": "3BLD Speffz Trainer",
+      "description": "3D blindfolded solving trainer for Speffz lettering and Old Pochmann setup moves, with explore and quiz modes.",
+      "tags": [
+        "cubing",
+        "3bld",
+        "training"
+      ],
+      "icon": "🧩",
+      "path": "tools/3bld-trainer/",
+      "featured": true
+    }
+  ]
+}

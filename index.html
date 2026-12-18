@@ -96,7 +96,7 @@
     }
     .folder-dialog::backdrop { background: rgba(5,7,14,.72); backdrop-filter: blur(4px); }
     .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-    .dialog-title { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+    .dialog-title { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
     .dialog-close {
       all: unset; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center;
       border-radius: 10px; font-size: 1.4rem; line-height: 1; color: var(--muted);
@@ -253,6 +253,36 @@
         return card;
       }
 
+      function svgEl(tag, attrs) {
+        var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+        return node;
+      }
+
+      function iconFor(name, size) {
+        if (name !== "rubik") return document.createTextNode(name);
+        var W = "#ffffff", Y = "#ffd500", R = "#c41e3a", O = "#ff5800", G = "#009e60", B = "#0051ba";
+        var svg = svgEl("svg", { viewBox: "0 0 48 48", width: String(size), height: String(size), "aria-hidden": "true" });
+        svg.appendChild(svgEl("polygon", { points: "24,6 42,16 24,26 6,16", fill: "#111318", stroke: "#111318", "stroke-width": "1.2", "stroke-linejoin": "round" }));
+        svg.appendChild(svgEl("polygon", { points: "6,16 24,26 24,44 6,34", fill: "#111318", stroke: "#111318", "stroke-width": "1.2", "stroke-linejoin": "round" }));
+        svg.appendChild(svgEl("polygon", { points: "24,26 42,16 42,34 24,44", fill: "#111318", stroke: "#111318", "stroke-width": "1.2", "stroke-linejoin": "round" }));
+        var faces = [
+          { m: [6, -10 / 3, 6, 10 / 3, 6, 16], colors: [[W, R, B], [Y, W, G], [O, Y, R]] },
+          { m: [6, 10 / 3, 0, 6, 6, 16], colors: [[G, G, R], [O, G, W], [B, Y, G]] },
+          { m: [6, -10 / 3, 0, 6, 24, 26], colors: [[R, B, Y], [W, R, O], [G, B, W]] }
+        ];
+        faces.forEach(function (face) {
+          var g = svgEl("g", { transform: "matrix(" + face.m.join(" ") + ")" });
+          face.colors.forEach(function (row, j) {
+            row.forEach(function (color, i) {
+              g.appendChild(svgEl("rect", { x: String(i + 0.08), y: String(j + 0.08), width: "0.84", height: "0.84", rx: "0.14", fill: color }));
+            });
+          });
+          svg.appendChild(g);
+        });
+        return svg;
+      }
+
       function buildFolder(group) {
         var meta = state.categories[group.name] || {};
         var folder = el("button", "card folder");
@@ -260,8 +290,9 @@
         folder.dataset.type = "folder";
 
         var top = el("div", "card-top");
-        var icon = el("span", "card-icon", meta.icon || "📁");
+        var icon = el("span", "card-icon");
         icon.setAttribute("aria-hidden", "true");
+        icon.appendChild(iconFor(meta.icon || "📁", 34));
         top.appendChild(icon);
         top.appendChild(el("span", "category-count", group.items.length + (group.items.length === 1 ? " item" : " items")));
 
@@ -278,7 +309,9 @@
         folderDialog.textContent = "";
 
         var head = el("div", "dialog-head");
-        var title = el("h2", "dialog-title", (meta.icon ? meta.icon + "  " : "") + group.name);
+        var title = el("h2", "dialog-title");
+        if (meta.icon) title.appendChild(iconFor(meta.icon, 28));
+        title.appendChild(document.createTextNode(group.name));
         var close = el("button", "dialog-close", "×");
         close.type = "button";
         close.setAttribute("aria-label", "Close");

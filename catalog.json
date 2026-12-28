@@ -27,7 +27,7 @@
                                    "3bld",
                                    "training"
                                ],
-                      "icon":  "🧩",
+                      "icon":  "?妝",
                       "path":  "tools/3bld-trainer/",
                       "featured":  true,
                       "category":  "Rubik\u0027s cube"
@@ -36,7 +36,7 @@
                       "id":  "tools/cubemaster-3d",
                       "type":  "tool",
                       "slug":  "cubemaster-3d",
-                      "title":  "CubeMaster 3D — CFOP \u0026 Roux Academy",
+                      "title":  "CubeMaster 3D ??CFOP \u0026 Roux Academy",
                       "description":  "Zero-dependency 3D Rubik\u0027s cube trainer for CFOP and Roux: 41 F2L, 57 OLL, 21 PLL, 42 CMLL and LSE cases with algorithms, move playback and a 2D unfolded net view.",
                       "tags":  [
                                    "cubing",
@@ -44,7 +44,7 @@
                                    "roux",
                                    "training"
                                ],
-                      "icon":  "🧊",
+                      "icon":  "??",
                       "path":  "tools/cubemaster-3d/",
                       "featured":  true,
                       "category":  "Rubik\u0027s cube"
@@ -60,8 +60,40 @@
                                    "multiplayer",
                                    "arcade"
                                ],
-                      "icon":  "🎮",
+                      "icon":  "?",
                       "path":  "games/showdown-brawl/",
+                      "featured":  false,
+                      "category":  "Games"
+                  },
+                  {
+                      "id":  "games/gomoku",
+                      "type":  "game",
+                      "slug":  "gomoku",
+                      "title":  "Gomoku",
+                      "description":  "Five-in-a-row board game with three difficulty levels, playable against the computer or a friend.",
+                      "tags":  [
+                                   "game",
+                                   "board",
+                                   "strategy"
+                               ],
+                      "icon":  "⚫",
+                      "path":  "games/gomoku/",
+                      "featured":  false,
+                      "category":  "Games"
+                  },
+                  {
+                      "id":  "games/xiangqi",
+                      "type":  "game",
+                      "slug":  "xiangqi",
+                      "title":  "Xiangqi — Chinese Chess",
+                      "description":  "Chinese chess (xiangqi) against the computer or a friend.",
+                      "tags":  [
+                                   "game",
+                                   "board",
+                                   "strategy"
+                               ],
+                      "icon":  "♜",
+                      "path":  "games/xiangqi/",
                       "featured":  false,
                       "category":  "Games"
                   }

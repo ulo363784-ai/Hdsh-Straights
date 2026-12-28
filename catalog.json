@@ -1,49 +1,69 @@
-{
-  "site": {
-    "title": "Hdsh-Straights",
-    "tagline": "Games & tools I've built",
-    "accent": "#7c5cff",
-    "categories": {
-      "Rubik's cube": {
-        "icon": "rubik",
-        "description": "Cube trainers and solvers: 3BLD blindfold practice and CFOP/Roux case drills."
-      }
-    }
-  },
-  "generatedAt": "2026-12-18T05:12:12Z",
-  "items": [
-    {
-      "id": "tools/3bld-trainer",
-      "type": "tool",
-      "slug": "3bld-trainer",
-      "title": "3BLD Speffz Trainer",
-      "description": "3D blindfolded solving trainer for Speffz lettering and Old Pochmann setup moves, with explore and quiz modes.",
-      "tags": [
-        "cubing",
-        "3bld",
-        "training"
-      ],
-      "icon": "🧩",
-      "path": "tools/3bld-trainer/",
-      "featured": true,
-      "category": "Rubik's cube"
-    },
-    {
-      "id": "tools/cubemaster-3d",
-      "type": "tool",
-      "slug": "cubemaster-3d",
-      "title": "CubeMaster 3D — CFOP & Roux Academy",
-      "description": "Zero-dependency 3D Rubik's cube trainer for CFOP and Roux: 41 F2L, 57 OLL, 21 PLL, 42 CMLL and LSE cases with algorithms, move playback and a 2D unfolded net view.",
-      "tags": [
-        "cubing",
-        "cfop",
-        "roux",
-        "training"
-      ],
-      "icon": "🧊",
-      "path": "tools/cubemaster-3d/",
-      "featured": true,
-      "category": "Rubik's cube"
-    }
-  ]
+﻿{
+    "site":  {
+                 "title":  "Hdsh-Straights",
+                 "tagline":  "Games \u0026 tools I\u0027ve built",
+                 "accent":  "#7c5cff",
+                 "categories":  {
+                                    "Rubik\u0027s cube":  {
+                                                              "icon":  "rubik",
+                                                              "description":  "Cube trainers and solvers: 3BLD blindfold practice and CFOP/Roux case drills."
+                                                          },
+                                    "Games":  {
+                                                  "icon":  "gamepad",
+                                                  "description":  "Browser games to play."
+                                              }
+                                }
+             },
+    "generatedAt":  "2026-12-18T05:12:12Z",
+    "items":  [
+                  {
+                      "id":  "tools/3bld-trainer",
+                      "type":  "tool",
+                      "slug":  "3bld-trainer",
+                      "title":  "3BLD Speffz Trainer",
+                      "description":  "3D blindfolded solving trainer for Speffz lettering and Old Pochmann setup moves, with explore and quiz modes.",
+                      "tags":  [
+                                   "cubing",
+                                   "3bld",
+                                   "training"
+                               ],
+                      "icon":  "🧩",
+                      "path":  "tools/3bld-trainer/",
+                      "featured":  true,
+                      "category":  "Rubik\u0027s cube"
+                  },
+                  {
+                      "id":  "tools/cubemaster-3d",
+                      "type":  "tool",
+                      "slug":  "cubemaster-3d",
+                      "title":  "CubeMaster 3D — CFOP \u0026 Roux Academy",
+                      "description":  "Zero-dependency 3D Rubik\u0027s cube trainer for CFOP and Roux: 41 F2L, 57 OLL, 21 PLL, 42 CMLL and LSE cases with algorithms, move playback and a 2D unfolded net view.",
+                      "tags":  [
+                                   "cubing",
+                                   "cfop",
+                                   "roux",
+                                   "training"
+                               ],
+                      "icon":  "🧊",
+                      "path":  "tools/cubemaster-3d/",
+                      "featured":  true,
+                      "category":  "Rubik\u0027s cube"
+                  },
+                  {
+                      "id":  "games/showdown-brawl",
+                      "type":  "game",
+                      "slug":  "showdown-brawl",
+                      "title":  "Showdown Brawl",
+                      "description":  "Solo Showdown with friends: a Brawl Stars-style arena game with online multiplayer.",
+                      "tags":  [
+                                   "game",
+                                   "multiplayer",
+                                   "arcade"
+                               ],
+                      "icon":  "🎮",
+                      "path":  "games/showdown-brawl/",
+                      "featured":  false,
+                      "category":  "Games"
+                  }
+              ]
 }
